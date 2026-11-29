@@ -8,7 +8,7 @@ const docs = await readFile(new URL("../docs/free-mobile-youtube-engine.md", imp
 
 test("publishing documentation matches the current direct-public and scheduled-upload guards", () => {
   const start = app.indexOf('if(a==="video-publish")');
-  const end = app.indexOf('if(a==="video-download-again")', start);
+  const end = app.indexOf('if(a==="video-download-again"', start);
   assert.ok(start >= 0 && end > start, "public publish handler must exist");
   const handler = app.slice(start, end);
   assert.ok(handler.includes("تأیید انتشار عمومی"), "public publishing must ask the user to confirm");
