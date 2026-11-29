@@ -18,7 +18,7 @@ This branch adds a zero-paid-provider short-video path to the existing PWA. Targ
 4. Decode WAV narration in Web Audio, combine it with animated Canvas frames through MediaRecorder, and produce a WebM file.
 5. Generate SRT captions and a PNG thumbnail locally in the browser.
 6. Enforce a measured narration duration of 60–180 seconds.
-7. The generated-video upload helper is private-only. Public publishing and scheduled public publishing are disabled in this branch.
+7. The current main-branch Shorts UI has a separate public-publish action that asks the user for confirmation and sends `privacyStatus=public` plus `confirmPublic=true`. The main Worker enforces this for a direct public upload. However, main does not require `confirmPublic=true` when `publishAt` is supplied with private status; do not use scheduled publishing until the server-side guard in PR #85 (or an equivalent tested change) is integrated. The Shorts UI does not expose a scheduling control.
 
 ## Mobile limitations
 - The browser tab must remain open and awake during generation; mobile OS/browser background suspension can pause or terminate rendering.
@@ -43,6 +43,6 @@ CI runs JavaScript syntax checks, all `tests/*.mjs` suites, and a Wrangler dry-r
 ## Procedural character animation and publishing
 - The rendered video now animates the selected character with a looping idle bounce, body sway, alternating arm gestures, leg movement, eye blinks, talking mouth motion, and floating sparkles. The picker cards also have lightweight CSS idle motion with reduced-motion support.
 - The GLB source meshes remain static/unrigged. Their interactive preview can rotate, while the video uses a procedural animated Canvas character rather than skeletal GLB animation. This is a mobile-friendly renderer; it does not claim full 3D skeletal animation.
-- The generated-video publish button requests explicit confirmation, then sends `privacyStatus=public` and `confirmPublic=true`. The Worker enforces this explicit server-side confirmation before public upload. No upload occurs until the user presses the button and confirms.
+- The generated-video publish button requests explicit confirmation, then sends `privacyStatus=public` and `confirmPublic=true`. On main, the Worker enforces this for direct public uploads. Scheduled uploads are a separate case: `publishAt` with private status still lacks the same server-side confirmation check on main, so scheduling must remain disabled until PR #85 (or an equivalent tested change) is integrated. No upload occurs until the user presses the button and confirms.
 - Current YouTube Data API documentation states that uploads from unverified API projects are not restricted to private viewing mode. The Worker still requires an explicit `confirmPublic=true` guard for public visibility. See the official videos resource and insert reference.
 - Uploads are subject to YouTube Data API quota: the current API docs describe a dedicated `videos.insert` bucket of 100 calls/day and a separate `search.list` bucket of 100 calls/day; other methods share the 10,000-unit daily bucket. Limits can change.
