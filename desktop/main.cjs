@@ -1,9 +1,10 @@
 const { app, BrowserWindow, shell, Menu, dialog, net, session } = require("electron");
 const path = require("node:path");
+const { compareVersions, selectLatestMacRelease } = require("./release.cjs");
 
 const APP_URL = "https://mohammadfadaiemacbook-coder.github.io/ai-business-core/";
 const APP_ORIGIN = new URL(APP_URL).origin;
-const RELEASES_API = "https://api.github.com/repos/mohammadfadaiemacbook-coder/ai-business-core/releases/latest";
+const RELEASES_API = "https://api.github.com/repos/mohammadfadaiemacbook-coder/ai-business-core/releases?per_page=100";
 const REPO_RELEASES = "https://github.com/mohammadfadaiemacbook-coder/ai-business-core/releases";
 let mainWindow = null;
 let updateCheckInProgress = false;
@@ -25,19 +26,17 @@ async function checkForUpdates(showUpToDate = false) {
       headers: { Accept: "application/vnd.github+json", "Cache-Control": "no-cache" }
     });
     if (!response.ok) throw new Error(`GitHub returned ${response.status}`);
-    const release = await response.json();
-    const match = String(release.tag_name || "").match(/^mac-v(\d+\.\d+\.\d+)$/);
-    const asset = (release.assets || []).find(item => item.name && item.name.endsWith(".dmg"));
-    if (!match || !asset) {
+    const latestMacRelease = selectLatestMacRelease(await response.json());
+    if (!latestMacRelease) {
       if (showUpToDate) await dialog.showMessageBox(mainWindow, {
         type: "info", title: "Nexora AI", message: "نسخه جدیدی برای مک منتشر نشده است."
       });
       return;
     }
 
-    const latestVersion = match[1];
+    const { asset, version: latestVersion } = latestMacRelease;
     const currentVersion = app.getVersion();
-    if (latestVersion.localeCompare(currentVersion, undefined, { numeric: true }) <= 0) {
+    if (compareVersions(latestVersion, currentVersion) <= 0) {
       if (showUpToDate) await dialog.showMessageBox(mainWindow, {
         type: "info", title: "Nexora AI", message: "برنامه شما به‌روز است."
       });

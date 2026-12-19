@@ -5,5 +5,7 @@ renderer/.env.*
 .DS_Store
 renderer/tmp/
 renderer/output/
+desktop/node_modules/
+desktop/dist/
 *.mp4
 *.webm

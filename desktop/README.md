@@ -8,7 +8,7 @@ Requires macOS and Node.js 22:
 
 ```bash
 cd desktop
-npm install
+npm ci
 npm run dist:mac
 ```
 
